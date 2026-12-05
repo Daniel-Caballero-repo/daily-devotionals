@@ -1,21 +1,24 @@
 ---
+import { withBase } from "../lib/paths";
 import { siteConfig } from "../site.config";
 
 const path = Astro.url.pathname;
+const home = withBase("/");
 const items = [
-  { href: "/devotionals/", label: "Devotionals" },
-  { href: "/series/", label: "Series" },
-  { href: "/about/", label: "About" },
+  { href: withBase("/devotionals/"), label: "Devotionals" },
+  { href: withBase("/series/"), label: "Series" },
+  { href: withBase("/about/"), label: "About" },
 ];
 
 function current(href: string) {
+  if (href === home) return path === home;
   return path === href || path.startsWith(href);
 }
 ---
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="/" aria-current={path === "/" ? "page" : undefined}>
+    <a class="brand" href={home} aria-current={path === home ? "page" : undefined}>
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <path
           d="M5.5 9.2c3.4-1.7 6.4-1.3 10.5.4 4.1-1.7 7.1-2.1 10.5-.4V23c-3.4-1.7-6.4-1.3-10.5.4C11.9 21.7 8.9 21.3 5.5 23V9.2Z"

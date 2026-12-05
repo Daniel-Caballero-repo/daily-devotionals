@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { loadLibrary } from "../../lib/library";
+import { toAbsolute, withBase } from "../../lib/paths";
 import { neighbors } from "../../lib/reading";
 import { siteConfig } from "../../site.config";
 
@@ -22,12 +23,11 @@ if (!post) throw new Error(`Missing devotional ${id}`);
 const { Content } = await render(post.entry);
 const siblings = posts.filter((item) => item.series === post.series);
 const { prev, next } = neighbors(siblings, post.id);
-const origin = Astro.site ?? siteConfig.url;
-const pageUrl = new URL(post.href, origin).href;
+const pageUrl = toAbsolute(post.href);
 
 const crumbs = [
-  { name: "Home", href: "/" },
-  { name: "Devotionals", href: "/devotionals/" },
+  { name: "Home", href: withBase("/") },
+  { name: "Devotionals", href: withBase("/devotionals/") },
   ...(post.seriesHref ? [{ name: post.seriesTitle, href: post.seriesHref }] : []),
   { name: post.title, href: post.href },
 ];
@@ -52,7 +52,7 @@ const jsonLd = [
       "@type": "ListItem",
       position: index + 1,
       name: crumb.name,
-      item: new URL(crumb.href, origin).href,
+      item: toAbsolute(crumb.href),
     })),
   },
 ];
@@ -67,12 +67,12 @@ const jsonLd = [
 >
   {
     prev && (
-      <link slot="head" rel="prev" href={new URL(prev.href, origin).href} />
+      <link slot="head" rel="prev" href={toAbsolute(prev.href)} />
     )
   }
   {
     next && (
-      <link slot="head" rel="next" href={new URL(next.href, origin).href} />
+      <link slot="head" rel="next" href={toAbsolute(next.href)} />
     )
   }
 

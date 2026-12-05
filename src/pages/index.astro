@@ -3,6 +3,7 @@ import Entry from "../components/Entry.astro";
 import Signup from "../components/Signup.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { loadLibrary } from "../lib/library";
+import { absoluteUrl, withBase } from "../lib/paths";
 import { featureLabel, formatLongDate, formatMasthead, pickFeatured, tampaToday } from "../lib/reading";
 import { siteConfig } from "../site.config";
 
@@ -10,7 +11,6 @@ const { posts, series } = await loadLibrary();
 const featured = pickFeatured(posts, tampaToday(siteConfig.timezone));
 const featuredPost = featured?.item;
 const groups = series.filter((item) => item.posts.length > 0);
-const origin = Astro.site ?? siteConfig.url;
 
 const payload = {
   timezone: siteConfig.timezone,
@@ -24,7 +24,7 @@ const payload = {
     minutes: post.minutes,
     scriptureText: post.scriptureText,
     seriesTitle: post.seriesTitle,
-    seriesHref: post.seriesHref ?? "/series/",
+    seriesHref: post.seriesHref ?? withBase("/series/"),
     sample: post.sample,
   })),
 };
@@ -33,7 +33,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: siteConfig.name,
-  url: new URL("/", origin).href,
+  url: absoluteUrl("/"),
   description: siteConfig.description,
   author: { "@type": "Person", name: siteConfig.author },
   inLanguage: "en",
@@ -69,7 +69,7 @@ const jsonLd = {
             </p>
           )}
           <p class="feature-series">
-            <a data-featured-series href={featuredPost.seriesHref ?? "/series/"}>
+            <a data-featured-series href={featuredPost.seriesHref ?? withBase("/series/")}>
               {featuredPost.seriesTitle}
             </a>
           </p>
@@ -102,7 +102,7 @@ const jsonLd = {
       <section class="readings" aria-labelledby="readings-title">
         <div class="section-head">
           <h2 id="readings-title">The readings</h2>
-          <a href="/devotionals/">All devotionals</a>
+          <a href={withBase("/devotionals/")}>All devotionals</a>
         </div>
         {groups.map((group) => (
           <div class="series-block">

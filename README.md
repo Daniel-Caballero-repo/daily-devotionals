@@ -79,18 +79,21 @@ Edit `src/site.config.ts`:
 - `description` is the default summary for search engines.
 - `author` and `region` appear on the about page and in the footer.
 - `timezone` decides which calendar day counts as “today” (Tampa is `America/New_York`).
-- `url` is the fallback public origin. Prefer setting `SITE_URL` instead of editing this for production.
+- `url` is the public site root, including the GitHub Pages project path and with no trailing slash. It defaults to `https://daniel-caballero-repo.github.io/daily-devotionals`. Set `SITE_URL` to override it.
 
 Replace `public/og.png` if the share image should use a new name. `public/favicon.svg` is the tab icon.
+
+## Deploy to GitHub Pages
+
+The site is built for `https://daniel-caballero-repo.github.io/daily-devotionals`. `astro.config.ts` sets `site` to `https://daniel-caballero-repo.github.io` and `base` to `/daily-devotionals`. A push to `main` runs `.github/workflows/deploy.yml`, which publishes `dist/` with GitHub Actions. In the repository settings, Pages must use **GitHub Actions** as the source.
 
 ## Deploy to Vercel
 
 The project is a static Astro site (`output: "static"`). It does not use a Vercel adapter or a `vercel.json`.
 
-1. Push this repository to a Git host Vercel can import.
-2. Import the project. Vercel’s Astro preset fills in the build: install with npm, run `npm run build`, publish `dist`. You do not need to add configuration.
-3. Optional: set the environment variable `SITE_URL` to the production origin, including `https://` and with no trailing slash. Canonical URLs, Open Graph links, the sitemap, and the RSS feed use it. If you leave it unset, they use `url` in `src/site.config.ts`.
-4. Deploy.
+1. Import the project. Vercel’s Astro preset fills in the build: install with npm, run `npm run build`, publish `dist`. You do not need to add configuration.
+2. Set `SITE_URL` to the public origin with no trailing slash. On GitHub Pages that value includes `/daily-devotionals`. Canonical URLs, Open Graph links, the sitemap, and the RSS feed use it. If you leave it unset, they use `url` in `src/site.config.ts`.
+3. Deploy. The `base` path stays `/daily-devotionals` unless you change `astro.config.ts`.
 
 “Today’s reading” is chosen in the visitor’s browser for the configured time zone, so the home page can show the right devotional even when the last build was on an earlier day. A rebuild still refreshes the HTML that search engines and no-JavaScript browsers see.
 

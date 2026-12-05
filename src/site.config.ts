@@ -1,14 +1,16 @@
 /**
  * Site name, voice, and publication details.
- * Rename the site here. Set SITE_URL in the environment (no trailing slash)
- * before you deploy so canonical links, the sitemap, and the RSS feed
- * use the real domain.
+ * Rename the site here. SITE_URL, when set, is the public site root with no
+ * trailing slash and already includes the GitHub Pages project path.
  */
+
+export const pagesOrigin = "https://daniel-caballero-repo.github.io";
+export const pagesBase = "/daily-devotionals";
 
 function configuredUrl(): string {
   const raw = typeof process !== "undefined" ? process.env.SITE_URL : undefined;
   const trimmed = raw?.trim().replace(/\/$/, "");
-  return trimmed || "https://versebyverse.example";
+  return trimmed || `${pagesOrigin}${pagesBase}`;
 }
 
 export const siteConfig = {

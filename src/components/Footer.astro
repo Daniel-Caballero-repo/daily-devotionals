@@ -1,5 +1,6 @@
 ---
 import { loadLibrary } from "../lib/library";
+import { withBase } from "../lib/paths";
 import { siteConfig, translationNotice } from "../site.config";
 
 const { posts } = await loadLibrary();
@@ -17,10 +18,10 @@ const year = new Date().getFullYear();
       <p class="footer-name">{siteConfig.name}</p>
       <p>{siteConfig.mission}</p>
       <ul>
-        <li><a href="/devotionals/">Devotionals</a></li>
-        <li><a href="/series/">Series</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="/rss.xml">RSS</a></li>
+        <li><a href={withBase("/devotionals/")}>Devotionals</a></li>
+        <li><a href={withBase("/series/")}>Series</a></li>
+        <li><a href={withBase("/about/")}>About</a></li>
+        <li><a href={withBase("/rss.xml")}>RSS</a></li>
       </ul>
     </div>
     <div>

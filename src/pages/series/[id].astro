@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import Entry from "../../components/Entry.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { loadLibrary } from "../../lib/library";
+import { withBase } from "../../lib/paths";
 
 export async function getStaticPaths() {
   const all = await getCollection("series");
@@ -23,8 +24,8 @@ const { Content } = await render(item.entry);
   <header class="page-intro">
     <nav class="crumbs" aria-label="Breadcrumb">
       <ol>
-        <li><a href="/">Home</a></li>
-        <li><a href="/series/">Series</a></li>
+        <li><a href={withBase("/")}>Home</a></li>
+        <li><a href={withBase("/series/")}>Series</a></li>
         <li><span aria-current="page">{item.title}</span></li>
       </ol>
     </nav>

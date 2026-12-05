@@ -4,13 +4,12 @@ import { loadLibrary } from "../lib/library";
 import { toUtcNoon } from "../lib/reading";
 import { siteConfig } from "../site.config";
 
-export const GET: APIRoute = async (context) => {
+export const GET: APIRoute = async () => {
   const { posts } = await loadLibrary();
-  const site = context.site ?? siteConfig.url;
   return rss({
     title: siteConfig.name,
     description: siteConfig.description,
-    site,
+    site: siteConfig.url,
     trailingSlash: true,
     customData: `<language>en-us</language><copyright>Copyright ${new Date().getFullYear()} ${siteConfig.author}</copyright>`,
     items: [...posts].reverse().map((post) => ({

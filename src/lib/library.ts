@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { translationName } from "../site.config";
+import { withBase } from "./paths";
 import { formatLongDate, readingMinutes } from "./reading";
 
 export interface ScriptureVerse {
@@ -89,7 +90,7 @@ export async function loadLibrary(): Promise<{ posts: PostView[]; series: Series
         book: entry.data.book,
         series: entry.data.series,
         seriesTitle: seriesTitle.get(entry.data.series) ?? entry.data.series,
-        seriesHref: knownSeries ? `/series/${entry.data.series}/` : null,
+        seriesHref: knownSeries ? withBase(`/series/${entry.data.series}/`) : null,
         translation: entry.data.translation,
         translationLabel: label,
         themes,
@@ -100,7 +101,7 @@ export async function loadLibrary(): Promise<{ posts: PostView[]; series: Series
         prayer: entry.data.prayer,
         sample: entry.data.sample === true,
         minutes,
-        href: `/devotionals/${entry.id}/`,
+        href: withBase(`/devotionals/${entry.id}/`),
         search: [
           entry.data.title,
           entry.data.passage,
@@ -127,7 +128,7 @@ export async function loadLibrary(): Promise<{ posts: PostView[]; series: Series
       startLabel: entry.data.startLabel,
       book: entry.data.book,
       order: entry.data.order,
-      href: `/series/${entry.id}/`,
+      href: withBase(`/series/${entry.id}/`),
       entry,
       posts: posts.filter((post) => post.series === entry.id),
     }))
