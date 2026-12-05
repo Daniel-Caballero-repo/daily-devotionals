@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../lib/paths";
+
+const description = "Thanks for subscribing to notes from Verse by Verse with Daniel.";
+---
+
+<BaseLayout title="Thanks" description={description}>
+  <article class="article">
+    <header class="page-intro">
+      <h1>Thanks</h1>
+      <p class="lede">
+        If a confirmation email arrives, open it to finish subscribing. After that, a short note can come when a new devotional is posted.
+      </p>
+      <p><a href={withBase("/")}>Back to the front page</a></p>
+    </header>
+  </article>
+</BaseLayout>

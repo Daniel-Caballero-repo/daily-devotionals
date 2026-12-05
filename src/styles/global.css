@@ -919,18 +919,25 @@ select {
 .signup button {
   min-height: 44px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink);
+  border: 1px solid transparent;
+  background: var(--button-bg);
+  color: var(--button-fg);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
   padding: 0.5rem 1rem;
 }
 
-.signup-status {
-  min-height: 1.4em;
-  color: var(--ink);
+.signup button:hover {
+  background: var(--button-bg-hover);
+}
+
+.about-body h2 {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  margin: 2rem 0 0.6rem;
 }
 
 .series-list {

@@ -4,7 +4,7 @@ import { absoluteUrl, withBase } from "../lib/paths";
 import { siteConfig } from "../site.config";
 
 const description =
-  "Daniel Caballero is a Christian dad of three in the Tampa Bay area. He serves at his church each week and writes verse-by-verse Bible devotionals.";
+  "Daniel Caballero, in Tampa, Florida, writes verse-by-verse Bible devotionals for his own mornings and for other busy dads.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -15,7 +15,7 @@ const jsonLd = {
   mainEntity: {
     "@type": "Person",
     name: siteConfig.author,
-    homeLocation: siteConfig.region,
+    homeLocation: "Tampa, Florida",
   },
 };
 ---
@@ -27,13 +27,20 @@ const jsonLd = {
     </header>
     <div class="about-body">
       <p>
-        Daniel Caballero is a Christian dad of three in the Tampa Bay area. He serves at his church each week and writes verse-by-verse Bible devotionals for people who want to hear a passage carefully.
+        I am Daniel Caballero. I live in Tampa, Florida. I am a dad, and my working days are in healthcare data and analytics, where I lead a small team. The hours fill up. Before they do, I want a few quiet minutes with Scripture. These pages are that time, written down.
       </p>
       <p>
-        This site is that work, one reading at a time. A devotional here stays with the text: where it sits in the book, what the words meant, a way to live them today, and a closing prayer. It is public teaching, not a record of private life.
+        I write one passage at a time, in the style of teachers like Stephen Armstrong of Verse By Verse Ministry. I try to read the text in its own setting before I ask what it means for today. The first question is what the words meant. The next is what they ask of an ordinary day. I am not offering a new system. I am practicing a slow reading, and keeping notes so I do not skip the hard sentences.
       </p>
       <p>
-        The first series is <a href={withBase("/series/matthew-5/")}>Matthew 5: The Sermon on the Mount</a>, beginning January 2027. Scripture is quoted from the Berean Standard Bible, which is in the public domain.
+        A few themes keep returning, because they are the ones I still need. Being a present father. Self-control and discipline. Leading well at work. Pursuing God first, in my relationships and in purity. I do not write as someone who has finished any of that. I write as someone who needs the passage again tomorrow.
+      </p>
+      <p>
+        I started these notes for my own mornings. I am sharing them because I hope they help other people, especially busy dads who do not have a long stretch of quiet. One passage is enough. If it gives you something true to carry into the day, that is all I am aiming for.
+      </p>
+      <h2 id="how-to-read">How to read these</h2>
+      <p>
+        Set aside five to seven minutes. Take one passage a day, not a stack of them. The scripture is the Berean Standard Bible. Read the verses first, then the notes on what they meant, then the short application and the prayer. Stop there. Tomorrow’s passage can wait until tomorrow. The readings begin with <a href={withBase("/series/matthew-5/")}>Matthew 5</a>.
       </p>
     </div>
   </article>

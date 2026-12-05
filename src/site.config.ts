@@ -24,6 +24,14 @@ export const siteConfig = {
   url: configuredUrl(),
   locale: "en_US",
   timezone: "America/New_York",
+  /**
+   * Buttondown newsletter username (the slug in buttondown.com/<username>).
+   * Leave this empty until the list exists. An empty value keeps the
+   * "not open yet" note and does not render a subscribe form.
+   */
+  newsletter: {
+    buttondownUsername: "",
+  },
 };
 
 export const translations = {

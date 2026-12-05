@@ -77,7 +77,8 @@ Edit `src/site.config.ts`:
 - `name` is the site title.
 - `mission` is the sentence under the title on the home page.
 - `description` is the default summary for search engines.
-- `author` and `region` appear on the about page and in the footer.
+- `author` is the byline. `region` appears in the footer.
+- `newsletter.buttondownUsername` is the Buttondown slug. Leave it empty and the site shows a “not open yet” note instead of a subscribe form. Set it to the username in `https://buttondown.com/<username>` when the list is ready. The form posts to Buttondown’s embed endpoint. Point Buttondown’s after-subscribe redirect at `/thanks/`.
 - `timezone` decides which calendar day counts as “today” (Tampa is `America/New_York`).
 - `url` is the public site root, including the GitHub Pages project path and with no trailing slash. It defaults to `https://daniel-caballero-repo.github.io/daily-devotionals`. Set `SITE_URL` to override it.
 

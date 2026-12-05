@@ -1,40 +1,49 @@
-<section class="signup" aria-labelledby="signup-title">
-  <div>
-    <h2 id="signup-title">A note when a new devotional is posted</h2>
-    <p id="signup-note">
-      An email list is not open yet. This form is a placeholder so the space is reserved. It does
-      not send or store an address.
-    </p>
-  </div>
-  <form id="signup-form" novalidate>
-    <label class="field">
-      <span>Email address</span>
-      <input
-        id="signup-email"
-        type="email"
-        inputmode="email"
-        autocomplete="off"
-        placeholder="name@example.com"
-        aria-describedby="signup-note"
-      />
-    </label>
-    <button type="button" id="signup-button">Signup is not active</button>
-    <p class="signup-status" id="signup-status" role="status"></p>
-  </form>
-</section>
+---
+import { siteConfig } from "../site.config";
 
-<script>
-  const form = document.getElementById("signup-form");
-  const button = document.getElementById("signup-button");
-  const status = document.getElementById("signup-status");
-  const tell = () => {
-    if (status) {
-      status.textContent = "Nothing was sent. This signup does not collect an address.";
-    }
-  };
-  form?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    tell();
-  });
-  button?.addEventListener("click", tell);
-</script>
+const username = siteConfig.newsletter.buttondownUsername.trim();
+const action = username
+  ? `https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(username)}`
+  : "";
+---
+
+<section class="signup" aria-labelledby="signup-title">
+  {
+    username ? (
+      <>
+        <div>
+          <h2 id="signup-title">A note when a new devotional is posted</h2>
+          <p id="signup-note">
+            Leave an email address if you want a short note when a new reading is posted. The list
+            is kept by Buttondown. If a confirmation message arrives, open it to finish subscribing.
+          </p>
+        </div>
+        <form id="signup-form" method="post" action={action}>
+          <label class="field" for="signup-email">
+            <span>Email address</span>
+            <input
+              id="signup-email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              required
+              placeholder="name@example.com"
+              aria-describedby="signup-note"
+            />
+          </label>
+          <input type="hidden" name="embed" value="1" />
+          <button type="submit">Subscribe</button>
+        </form>
+      </>
+    ) : (
+      <div>
+        <h2 id="signup-title">A note when a new devotional is posted</h2>
+        <p id="signup-note">
+          An email list is not open yet. This note is here so the space is reserved. It does not
+          send or store an address.
+        </p>
+      </div>
+    )
+  }
+</section>
