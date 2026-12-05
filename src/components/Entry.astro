@@ -1,0 +1,30 @@
+---
+import type { PostView } from "../lib/library";
+
+interface Props {
+  post: PostView;
+}
+
+const { post } = Astro.props;
+---
+
+<li
+  class="entry"
+  data-devotional
+  data-book={post.book}
+  data-themes={JSON.stringify(post.themes)}
+  data-search={post.search}
+>
+  <time datetime={post.date}>{post.dateLabel}</time>
+  <div>
+    {post.sample && <p class="sample-flag">Sample</p>}
+    <h3><a href={post.href}>{post.title}</a></h3>
+    <p class="entry-meta">
+      {post.passage} · {post.translation} · {post.minutes} min read
+    </p>
+    <p class="entry-dek">{post.description}</p>
+    <ul class="tags">
+      {post.themes.map((theme) => <li>{theme}</li>)}
+    </ul>
+  </div>
+</li>

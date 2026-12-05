@@ -1,0 +1,43 @@
+---
+import { loadLibrary } from "../lib/library";
+import { siteConfig, translationNotice } from "../site.config";
+
+const { posts } = await loadLibrary();
+const codes = [...new Set(posts.map((post) => post.translation))];
+const notices = codes
+  .map((code) => translationNotice(code))
+  .filter((notice): notice is string => Boolean(notice));
+const missing = codes.filter((code) => !translationNotice(code));
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-name">{siteConfig.name}</p>
+      <p>{siteConfig.mission}</p>
+      <ul>
+        <li><a href="/devotionals/">Devotionals</a></li>
+        <li><a href="/series/">Series</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+    </div>
+    <div>
+      <p>© {year} {siteConfig.author}. {siteConfig.region}.</p>
+      {
+        notices.map((notice) => (
+          <p class="scripture-notice">{notice}</p>
+        ))
+      }
+      {
+        missing.length > 0 && (
+          <p class="scripture-notice">
+            Readings cite {missing.join(", ")}. Add that translation’s required notice in
+            src/site.config.ts before you publish.
+          </p>
+        )
+      }
+    </div>
+  </div>
+</footer>

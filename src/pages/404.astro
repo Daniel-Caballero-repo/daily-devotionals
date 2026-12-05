@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found"
+  description="That address does not match a page on this site."
+  noindex={true}
+>
+  <header class="page-intro">
+    <h1>Page not found</h1>
+    <p class="lede">That address does not match a page on this site.</p>
+    <p><a href="/">Go to the front page</a> or <a href="/devotionals/">browse the devotionals</a>.</p>
+  </header>
+</BaseLayout>

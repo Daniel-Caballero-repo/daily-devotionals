@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadLibrary } from "../../lib/library";
+
+const { series } = await loadLibrary();
+const description = "Reading series from Verse by Verse with Daniel. The first series walks through Matthew 5, the Sermon on the Mount.";
+---
+
+<BaseLayout title="Series" description={description}>
+  <header class="page-intro">
+    <h1>Series</h1>
+    <p class="lede">
+      A series stays with one stretch of Scripture and moves a verse at a time. Start with the passage in front of you.
+    </p>
+  </header>
+  <ol class="series-list">
+    {
+      series.map((item) => (
+        <li>
+          <p class="series-kicker">
+            {item.startLabel} · {item.book} · {item.posts.length === 1 ? "1 reading" : `${item.posts.length} readings`}
+          </p>
+          <h2>
+            <a href={item.href}>{item.title}</a>
+          </h2>
+          <p class="series-dek">{item.description}</p>
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>

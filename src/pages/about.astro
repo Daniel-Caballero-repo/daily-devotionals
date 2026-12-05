@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../site.config";
+
+const description =
+  "Daniel Caballero is a Christian dad of three in the Tampa Bay area. He serves at his church each week and writes verse-by-verse Bible devotionals.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  name: `About ${siteConfig.author}`,
+  description,
+  url: new URL("/about/", Astro.site ?? siteConfig.url).href,
+  mainEntity: {
+    "@type": "Person",
+    name: siteConfig.author,
+    homeLocation: siteConfig.region,
+  },
+};
+---
+
+<BaseLayout title="About" description={description} jsonLd={jsonLd}>
+  <article class="article">
+    <header class="page-intro">
+      <h1>About</h1>
+    </header>
+    <div class="about-body">
+      <p>
+        Daniel Caballero is a Christian dad of three in the Tampa Bay area. He serves at his church each week and writes verse-by-verse Bible devotionals for people who want to hear a passage carefully.
+      </p>
+      <p>
+        This site is that work, one reading at a time. A devotional here stays with the text: where it sits in the book, what the words meant, a way to live them today, and a closing prayer. It is public teaching, not a record of private life.
+      </p>
+      <p>
+        The first series is <a href="/series/matthew-5/">Matthew 5: The Sermon on the Mount</a>, beginning January 2027. Scripture is quoted from the Berean Standard Bible, which is in the public domain.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

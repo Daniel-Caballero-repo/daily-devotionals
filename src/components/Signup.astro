@@ -1,0 +1,40 @@
+<section class="signup" aria-labelledby="signup-title">
+  <div>
+    <h2 id="signup-title">A note when a new devotional is posted</h2>
+    <p id="signup-note">
+      An email list is not open yet. This form is a placeholder so the space is reserved. It does
+      not send or store an address.
+    </p>
+  </div>
+  <form id="signup-form" novalidate>
+    <label class="field">
+      <span>Email address</span>
+      <input
+        id="signup-email"
+        type="email"
+        inputmode="email"
+        autocomplete="off"
+        placeholder="name@example.com"
+        aria-describedby="signup-note"
+      />
+    </label>
+    <button type="button" id="signup-button">Signup is not active</button>
+    <p class="signup-status" id="signup-status" role="status"></p>
+  </form>
+</section>
+
+<script>
+  const form = document.getElementById("signup-form");
+  const button = document.getElementById("signup-button");
+  const status = document.getElementById("signup-status");
+  const tell = () => {
+    if (status) {
+      status.textContent = "Nothing was sent. This signup does not collect an address.";
+    }
+  };
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    tell();
+  });
+  button?.addEventListener("click", tell);
+</script>

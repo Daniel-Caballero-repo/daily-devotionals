@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from "astro:content";
+import Entry from "../../components/Entry.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadLibrary } from "../../lib/library";
+
+export async function getStaticPaths() {
+  const all = await getCollection("series");
+  return all.map((entry) => ({ params: { id: entry.id } }));
+}
+
+const id = Astro.params.id;
+if (!id) throw new Error("Missing series id");
+
+const { series } = await loadLibrary();
+const item = series.find((entry) => entry.id === id);
+if (!item) throw new Error(`Missing series ${id}`);
+
+const { Content } = await render(item.entry);
+---
+
+<BaseLayout title={item.title} description={item.description}>
+  <header class="page-intro">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/series/">Series</a></li>
+        <li><span aria-current="page">{item.title}</span></li>
+      </ol>
+    </nav>
+    <p class="series-kicker">{item.startLabel} · {item.book}</p>
+    <h1>{item.title}</h1>
+    <div class="prose">
+      <Content />
+    </div>
+  </header>
+  <section aria-labelledby="series-readings">
+    <h2 id="series-readings" class="sr-only">Readings</h2>
+    {
+      item.posts.length === 0 ? (
+        <p class="lede">No devotionals in this series yet.</p>
+      ) : (
+        <ol class="entries">
+          {item.posts.map((post) => (
+            <Entry post={post} />
+          ))}
+        </ol>
+      )
+    }
+  </section>
+</BaseLayout>

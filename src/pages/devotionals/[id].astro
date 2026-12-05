@@ -1,0 +1,171 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadLibrary } from "../../lib/library";
+import { neighbors } from "../../lib/reading";
+import { siteConfig } from "../../site.config";
+
+export async function getStaticPaths() {
+  const all = await getCollection("devotionals");
+  return all
+    .filter((entry) => entry.data.draft !== true)
+    .map((entry) => ({ params: { id: entry.id } }));
+}
+
+const id = Astro.params.id;
+if (!id) throw new Error("Missing devotional id");
+
+const { posts } = await loadLibrary();
+const post = posts.find((item) => item.id === id);
+if (!post) throw new Error(`Missing devotional ${id}`);
+
+const { Content } = await render(post.entry);
+const siblings = posts.filter((item) => item.series === post.series);
+const { prev, next } = neighbors(siblings, post.id);
+const origin = Astro.site ?? siteConfig.url;
+const pageUrl = new URL(post.href, origin).href;
+
+const crumbs = [
+  { name: "Home", href: "/" },
+  { name: "Devotionals", href: "/devotionals/" },
+  ...(post.seriesHref ? [{ name: post.seriesTitle, href: post.seriesHref }] : []),
+  { name: post.title, href: post.href },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    author: { "@type": "Person", name: siteConfig.author },
+    mainEntityOfPage: pageUrl,
+    articleSection: post.seriesTitle,
+    keywords: post.themes.join(", "),
+    inLanguage: "en",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: new URL(crumb.href, origin).href,
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={post.title}
+  description={post.description}
+  type="article"
+  published={post.date}
+  jsonLd={jsonLd}
+>
+  {
+    prev && (
+      <link slot="head" rel="prev" href={new URL(prev.href, origin).href} />
+    )
+  }
+  {
+    next && (
+      <link slot="head" rel="next" href={new URL(next.href, origin).href} />
+    )
+  }
+
+  <article class="article">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        {
+          crumbs.map((crumb, index) => (
+            <li>
+              {index === crumbs.length - 1 ? (
+                <span aria-current="page">{crumb.name}</span>
+              ) : (
+                <a href={crumb.href}>{crumb.name}</a>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    {post.sample && <p class="sample-flag">Sample</p>}
+    <p class="series-kicker">
+      {
+        post.seriesHref ? (
+          <a href={post.seriesHref}>{post.seriesTitle}</a>
+        ) : (
+          post.seriesTitle
+        )
+      }
+    </p>
+    <h1>{post.title}</h1>
+    <ul class="byline">
+      <li><time datetime={post.date}>{post.dateLabel}</time></li>
+      <li>{post.passage}</li>
+      <li>{post.translationLabel}</li>
+      <li>{post.minutes} min read</li>
+    </ul>
+
+    <figure class="scripture">
+      <figcaption>
+        <span>{post.passage}</span>
+        <span>{post.translationLabel}</span>
+      </figcaption>
+      <blockquote>
+        {
+          post.scripture.map((verse) => (
+            <p>
+              <span class="verse-num">
+                <span class="sr-only">Verse </span>
+                {verse.verse}
+              </span>
+              <span>{verse.text}</span>
+            </p>
+          ))
+        }
+      </blockquote>
+    </figure>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <section class="for-today" aria-labelledby="for-today-title">
+      <h2 id="for-today-title">For today</h2>
+      <ol>
+        {post.forToday.map((item) => <li>{item}</li>)}
+      </ol>
+    </section>
+
+    <section class="prayer" aria-labelledby="prayer-title">
+      <h2 id="prayer-title">Closing prayer</h2>
+      <p>{post.prayer}</p>
+    </section>
+
+    <nav class="pager" aria-label="Readings in this series">
+      {
+        prev && (
+          <a class="prev" href={prev.href}>
+            <span class="pager-kicker">Previous</span>
+            <span class="pager-title">{prev.title}</span>
+            <span class="pager-passage">{prev.passage}</span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a class="next" href={next.href}>
+            <span class="pager-kicker">Next</span>
+            <span class="pager-title">{next.title}</span>
+            <span class="pager-passage">{next.passage}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>

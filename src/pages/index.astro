@@ -1,0 +1,178 @@
+---
+import Entry from "../components/Entry.astro";
+import Signup from "../components/Signup.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { loadLibrary } from "../lib/library";
+import { featureLabel, formatLongDate, formatMasthead, pickFeatured, tampaToday } from "../lib/reading";
+import { siteConfig } from "../site.config";
+
+const { posts, series } = await loadLibrary();
+const featured = pickFeatured(posts, tampaToday(siteConfig.timezone));
+const featuredPost = featured?.item;
+const groups = series.filter((item) => item.posts.length > 0);
+const origin = Astro.site ?? siteConfig.url;
+
+const payload = {
+  timezone: siteConfig.timezone,
+  posts: posts.map((post) => ({
+    id: post.id,
+    date: post.date,
+    title: post.title,
+    href: post.href,
+    passage: post.passage,
+    translationLabel: post.translationLabel,
+    minutes: post.minutes,
+    scriptureText: post.scriptureText,
+    seriesTitle: post.seriesTitle,
+    seriesHref: post.seriesHref ?? "/series/",
+    sample: post.sample,
+  })),
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: siteConfig.name,
+  url: new URL("/", origin).href,
+  description: siteConfig.description,
+  author: { "@type": "Person", name: siteConfig.author },
+  inLanguage: "en",
+};
+---
+
+<BaseLayout title={siteConfig.name} description={siteConfig.description} jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="masthead" data-masthead>{formatMasthead(siteConfig.timezone)}</p>
+      <h1>{siteConfig.name}</h1>
+      <p class="mission">{siteConfig.mission}</p>
+      {
+        groups[0] && (
+          <p class="hero-series">
+            <a href={groups[0].href}>{groups[0].title}</a>
+            <span class="hero-when">{groups[0].startLabel}</span>
+          </p>
+        )
+      }
+    </div>
+    {
+      featuredPost && featured && (
+        <article class="feature-card" data-featured data-id={featuredPost.id} data-date={featuredPost.date}>
+          {featuredPost.sample && (
+            <p class="sample-flag" data-featured-sample>
+              Sample
+            </p>
+          )}
+          {!featuredPost.sample && (
+            <p class="sample-flag" data-featured-sample hidden>
+              Sample
+            </p>
+          )}
+          <p class="feature-series">
+            <a data-featured-series href={featuredPost.seriesHref ?? "/series/"}>
+              {featuredPost.seriesTitle}
+            </a>
+          </p>
+          <p class="kicker" data-featured-kicker>
+            {featureLabel(featured.kind)} · {formatLongDate(featuredPost.date)}
+          </p>
+          <h2>
+            <a data-featured-link data-featured-title href={featuredPost.href}>
+              {featuredPost.title}
+            </a>
+          </h2>
+          <p class="feature-meta" data-featured-meta>
+            {featuredPost.passage} · {featuredPost.translationLabel} · {featuredPost.minutes} min read
+          </p>
+          <blockquote class="feature-quote" data-featured-scripture>{featuredPost.scriptureText}</blockquote>
+          <a class="button" data-featured-link href={featuredPost.href}>Read the devotional</a>
+        </article>
+      )
+    }
+  </section>
+
+  {
+    !featuredPost && (
+      <p class="lede">No devotionals yet. Add a Markdown file in src/content/devotionals.</p>
+    )
+  }
+
+  {
+    groups.length > 0 && (
+      <section class="readings" aria-labelledby="readings-title">
+        <div class="section-head">
+          <h2 id="readings-title">The readings</h2>
+          <a href="/devotionals/">All devotionals</a>
+        </div>
+        {groups.map((group) => (
+          <div class="series-block">
+            <p class="series-kicker">{group.startLabel}</p>
+            <h3 class="series-heading">
+              <a href={group.href}>{group.title}</a>
+            </h3>
+            <p class="series-dek">{group.description}</p>
+            <ol class="entries">
+              {group.posts.slice(0, 6).map((post) => (
+                <Entry post={post} />
+              ))}
+            </ol>
+          </div>
+        ))}
+      </section>
+    )
+  }
+
+  <Signup />
+  <script id="featured-data" type="application/json" is:inline set:html={JSON.stringify(payload).replace(/</g, "\\u003c")} />
+<script>
+  import { featureLabel, formatLongDate, formatMasthead, pickFeatured, tampaToday } from "../lib/reading";
+
+  interface FeaturedPost {
+    id: string;
+    date: string;
+    title: string;
+    href: string;
+    passage: string;
+    translationLabel: string;
+    minutes: number;
+    scriptureText: string;
+    seriesTitle: string;
+    seriesHref: string;
+    sample: boolean;
+  }
+
+  const dataEl = document.getElementById("featured-data");
+  if (dataEl?.textContent) {
+    const data = JSON.parse(dataEl.textContent) as { timezone: string; posts: FeaturedPost[] };
+    const masthead = document.querySelector("[data-masthead]");
+    if (masthead) masthead.textContent = formatMasthead(data.timezone);
+
+    const picked = pickFeatured(data.posts, tampaToday(data.timezone));
+    const card = document.querySelector("[data-featured]");
+    if (picked && card instanceof HTMLElement && card.dataset.id !== picked.item.id) {
+      const item = picked.item;
+      const text = (selector: string, value: string) => {
+        const node = card.querySelector(selector);
+        if (node) node.textContent = value;
+      };
+      text("[data-featured-kicker]", `${featureLabel(picked.kind)} · ${formatLongDate(item.date)}`);
+      text("[data-featured-title]", item.title);
+      text(
+        "[data-featured-meta]",
+        `${item.passage} · ${item.translationLabel} · ${item.minutes} min read`,
+      );
+      text("[data-featured-scripture]", item.scriptureText);
+      text("[data-featured-series]", item.seriesTitle);
+      card.querySelectorAll("a[data-featured-link]").forEach((link) => {
+        link.setAttribute("href", item.href);
+      });
+      const seriesLink = card.querySelector("a[data-featured-series]");
+      seriesLink?.setAttribute("href", item.seriesHref);
+      const sample = card.querySelector("[data-featured-sample]");
+      if (sample instanceof HTMLElement) sample.hidden = !item.sample;
+      card.dataset.id = item.id;
+      card.dataset.date = item.date;
+    }
+  }
+</script>
+</BaseLayout>

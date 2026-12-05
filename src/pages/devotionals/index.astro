@@ -1,0 +1,145 @@
+---
+import Entry from "../../components/Entry.astro";
+import Signup from "../../components/Signup.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { loadLibrary, postsWithoutSeries, type PostView, type SeriesView } from "../../lib/library";
+
+const { posts, series } = await loadLibrary();
+const loose = postsWithoutSeries(posts, series);
+const books = [...new Set(posts.map((post) => post.book))].sort((a, b) => a.localeCompare(b));
+const themes = [...new Set(posts.flatMap((post) => post.themes))].sort((a, b) => a.localeCompare(b));
+const description =
+  "Verse-by-verse Bible devotionals grouped by series, with the date, passage, and themes. Search or filter by book.";
+
+const groups: { key: string; title: string; href: string | null; meta: string; posts: PostView[] }[] = [
+  ...series
+    .filter((item) => item.posts.length > 0)
+    .map((item: SeriesView) => ({
+      key: item.id,
+      title: item.title,
+      href: item.href,
+      meta: `${item.startLabel} · ${item.book}`,
+      posts: item.posts,
+    })),
+  ...(loose.length
+    ? [
+        {
+          key: "other",
+          title: "Other readings",
+          href: null,
+          meta: "Not filed in a series yet",
+          posts: loose,
+        },
+      ]
+    : []),
+];
+---
+
+<BaseLayout title="Devotionals" description={description}>
+  <header class="page-intro">
+    <h1>Devotionals</h1>
+    <p class="lede">
+      Grouped by series, in reading order. Each one stays with a single passage: context, meaning, and a way to live it.
+    </p>
+  </header>
+
+  <form id="library-filters" class="filters" role="search" aria-label="Filter devotionals">
+    <div class="filter-row">
+      <label class="field">
+        <span>Search</span>
+        <input id="q" type="search" placeholder="Title, passage, or theme" />
+      </label>
+      <label class="field">
+        <span>Book</span>
+        <select id="book">
+          <option value="all">All books</option>
+          {books.map((book) => <option value={book}>{book}</option>)}
+        </select>
+      </label>
+    </div>
+    <p class="chips-label" id="theme-label">Theme</p>
+    <div class="chips" role="group" aria-labelledby="theme-label">
+      <button type="button" class="chip" data-theme-chip="all" aria-pressed="true">All themes</button>
+      {
+        themes.map((theme) => (
+          <button type="button" class="chip" data-theme-chip={theme} aria-pressed="false">
+            {theme}
+          </button>
+        ))
+      }
+    </div>
+  </form>
+  <p id="result-count" class="result-count" aria-live="polite">
+    {posts.length === 1 ? "1 devotional" : `${posts.length} devotionals`}
+  </p>
+  <p id="filter-empty" class="empty-filter" hidden>No devotionals match that search.</p>
+
+  {
+    groups.map((group) => (
+      <section class="series-block" data-series-group>
+        <p class="series-kicker">{group.meta}</p>
+        <h2>
+          {group.href ? <a href={group.href}>{group.title}</a> : group.title}
+        </h2>
+        <ol class="entries">
+          {group.posts.map((post) => (
+            <Entry post={post} />
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+
+  <Signup />
+<script>
+  const form = document.querySelector("#library-filters");
+  if (form instanceof HTMLFormElement) {
+    const search = form.querySelector("#q");
+    const book = form.querySelector("#book");
+    const chips = [...form.querySelectorAll<HTMLButtonElement>("[data-theme-chip]")];
+    const cards = [...document.querySelectorAll<HTMLElement>("[data-devotional]")];
+    const groups = [...document.querySelectorAll<HTMLElement>("[data-series-group]")];
+    const count = document.querySelector("#result-count");
+    const empty = document.querySelector("#filter-empty");
+    let theme = "all";
+
+    const apply = () => {
+      const query = search instanceof HTMLInputElement ? search.value.trim().toLowerCase() : "";
+      const bookValue = book instanceof HTMLSelectElement ? book.value : "all";
+      let shown = 0;
+      for (const card of cards) {
+        const haystack = card.dataset.search ?? "";
+        const themes = JSON.parse(card.dataset.themes || "[]") as string[];
+        const match =
+          (!query || haystack.includes(query)) &&
+          (bookValue === "all" || card.dataset.book === bookValue) &&
+          (theme === "all" || themes.includes(theme));
+        card.hidden = !match;
+        if (match) shown += 1;
+      }
+      for (const group of groups) {
+        const anyVisible = [...group.querySelectorAll<HTMLElement>("[data-devotional]")].some(
+          (card) => !card.hidden,
+        );
+        group.hidden = !anyVisible;
+      }
+      if (count) count.textContent = shown === 1 ? "1 devotional" : `${shown} devotionals`;
+      if (empty instanceof HTMLElement) empty.hidden = shown !== 0;
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      apply();
+    });
+    search?.addEventListener("input", apply);
+    book?.addEventListener("change", apply);
+    for (const chip of chips) {
+      chip.addEventListener("click", () => {
+        theme = chip.dataset.themeChip || "all";
+        for (const other of chips) other.setAttribute("aria-pressed", other === chip ? "true" : "false");
+        apply();
+      });
+    }
+  }
+</script>
+</BaseLayout>
